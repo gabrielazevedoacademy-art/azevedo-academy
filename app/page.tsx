@@ -5,13 +5,13 @@ import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import ScrollController from '@/components/ScrollController';
 import { courses, site, tools } from '@/lib/catalog';
-import { orderCourses } from '@/lib/course-order';
+import { orderCourses, prepareTools } from '@/lib/course-order';
 
 // Atualiza a ordem dos cursos a cada minuto (e na hora, quando muda no painel)
 export const revalidate = 60;
 
 export default async function Home() {
-  const orderedCourses = await orderCourses(courses);
+  const [orderedCourses, readyTools] = await Promise.all([orderCourses(courses), prepareTools(tools)]);
   return (
     <>
       {/* Só existe na página inicial: monta com o hero e desmonta ao sair dela */}
@@ -35,7 +35,7 @@ export default async function Home() {
           <CatalogSection
             id="ferramentas"
             title="Ferramentas"
-            items={tools}
+            items={readyTools}
             ratio="4 / 5"
             empty="As primeiras ferramentas gratuitas chegam em breve."
           />
