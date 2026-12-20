@@ -2,13 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/league-spartan';
 import '@fontsource-variable/montserrat';
 import './globals.css';
-import { SITE_URL } from '@/lib/site-url';
-import AnnouncementGate from '@/components/AnnouncementGate';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'Azevedo Academy | Aprenda a usar IA sem complicação',
-  description: 'Cursos e ferramentas gratuitas para você aprender a usar inteligência artificial no dia a dia, sem complicação.',
+  description: 'Azevedo Academy: inteligência artificial sem complicação. Um site novo está a caminho.',
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -19,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Azevedo Academy | O futuro já chegou',
     description: 'Aprenda a usar IA sem complicação.',
-    url: 'https://www.azevedoacademy.com.br',
+    url: SITE_URL,
     siteName: 'Azevedo Academy',
     locale: 'pt_BR',
     type: 'website',
@@ -42,11 +41,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>
-        <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-        {children}
-        <AnnouncementGate />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
