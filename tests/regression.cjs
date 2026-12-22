@@ -50,6 +50,17 @@ test('Abertura: o ZOB se apresenta sozinho, sem erros na página', async (browse
   if (errs.length) throw new Error('erros: ' + errs.join(' | '));
 });
 
+// 22/12/2026: botão do comercial nos cursos precisa abrir o WhatsApp certo com a mensagem pronta
+test('Botão do WhatsApp do comercial com número e mensagem', async (browser) => {
+  const page = await browser.newPage();
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/, (r) => r.abort());
+  await page.goto(BASE + '/');
+  const href = await page.locator('#aprenda a.wa').getAttribute('href');
+  const u = new URL(href);
+  if (u.hostname !== 'wa.me' || u.pathname !== '/555491938200') throw new Error('número errado: ' + href);
+  if (u.searchParams.get('text') !== 'Olá! Vim do site da Azevedo Academy e quero saber mais sobre os cursos.') throw new Error('mensagem errada: ' + u.searchParams.get('text'));
+});
+
 // 20/12/2026: o site virou página provisória; endereços antigos não podem quebrar
 test('Endereços antigos mostram a página provisória com 404', async (browser) => {
   const page = await browser.newPage();

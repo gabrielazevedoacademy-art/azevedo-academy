@@ -164,6 +164,15 @@ html.covered #inicio,html.covered #destaques,html.covered #trabalhos,html.covere
 .link .go{display:inline-flex;align-items:center;min-height:42px;margin-top:18px;padding:0 18px;border-radius:999px;background:var(--violet);font-size:14px;font-weight:700;transition:background-color .2s,color .2s}
 a.link:hover .go{background:#fff;color:#000}
 .link.soon .go{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8)}
+.link-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.link-actions .go{margin-top:0}
+.wa{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;background:#25d366;color:#05230f;font-size:14px;font-weight:700;transition:background-color .2s,transform .2s var(--ease)}
+.wa svg{width:20px;height:20px}
+.wa{white-space:nowrap}
+.wa-short{display:none}
+@media (max-width:480px){.wa-long{display:none}.wa-short{display:inline}}
+.wa:hover{background:#fff;color:#000}
+.wa:active{transform:scale(.97)}
 #contato.sec{padding-block:0}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:clamp(28px,3vw,44px);padding-block:28px calc(var(--bw,76px) * 1.56 + 36px);border-top:1px solid rgba(255,255,255,.1);color:var(--soft);font-size:14px}
 .foot strong{color:#fff;font:700 18px var(--display)}
@@ -436,11 +445,13 @@ const GALLERY = [
   ['entregador-vs-caramelo', 'h', 'anime'], ['forja-do-um-anel', 'h', 'anime'], ['robos-lutando', 'w', 'filmes']
 ];
 const FILTERS = [['todos', 'Todos'], ['filmes', 'Filmes'], ['animacao', 'Animação 3D'], ['anime', 'Anime'], ['reels', 'Reels e Shorts'], ['clipes', 'Clipes'], ['ugc', 'UGC']];
-// Cursos e links: é só acrescentar itens aqui. soon: true mostra o cartão como "em breve".
+// WhatsApp do comercial, com a mensagem já escrita
+const WHATSAPP = 'https://wa.me/555491938200?text=' + encodeURIComponent('Olá! Vim do site da Azevedo Academy e quero saber mais sobre os cursos.');
+// Cursos e links: é só acrescentar itens aqui. soon: true mostra o cartão como "em breve"; whatsapp: true acrescenta o botão do comercial.
 // video: o loop que toca no fundo do cartão (um arquivo que já está no site)
 const LINKS = [
   { tag: 'YouTube', title: 'Canal Azevedo Academy', text: 'Aulas gratuitas sobre criar filmes, animações e anúncios com inteligência artificial.', href: 'https://www.youtube.com/@Azevedo.Academy/videos', cta: 'Abrir o canal', video: 'media/destaques.mp4', poster: 'media/destaques.jpg' },
-  { tag: 'Cursos', title: 'Cursos da Azevedo Academy', text: 'Os cursos completos vão aparecer aqui, com o link para cada um.', soon: true, cta: 'Em breve', video: 'media/full-course-destaque.mp4', poster: 'media/full-course.jpg' }
+  { tag: 'Cursos', title: 'Cursos da Azevedo Academy', text: 'Os cursos completos vão aparecer aqui. Quer saber mais agora? Fale com o nosso comercial.', soon: true, whatsapp: true, cta: 'Em breve', video: 'media/full-course-destaque.mp4', poster: 'media/full-course.jpg' }
 ];
 const workCard = ([id, size, cat]) => { const w = WORKS[id]; return `
       <div class="tile ${size}" data-cat="${cat}"><button class="work p" type="button" data-w="${id}" aria-label="Assistir ${w.title} com som">
@@ -472,7 +483,9 @@ site.insertAdjacentHTML('beforeend', `
     <div class="sec-head p"><div><h2>Cursos e links</h2><p>Para aprender a criar vídeos assim.</p></div></div>
     <div class="links">${LINKS.map((l) => {
       const inner = `<video muted loop playsinline preload="none" data-src="${l.video}" poster="${l.poster}"></video><span class="link-light" aria-hidden="true"></span>
-        <span class="link-body"><small>${l.tag}</small><h3>${l.title}</h3><p>${l.text}</p><span class="go">${l.cta}</span></span>`;
+        <span class="link-body"><small>${l.tag}</small><h3>${l.title}</h3><p>${l.text}</p><span class="link-actions">${l.whatsapp
+          ? `<a class="wa" href="${WHATSAPP}" target="_blank" rel="noopener noreferrer" aria-label="Falar com o comercial no WhatsApp"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 0 0-6.5 11.2L2.5 17.5l3.9-1a7.5 7.5 0 1 0 3.6-14Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.2 6.6c.3-.4.7-.4.9 0l.6 1.3c.1.3 0 .6-.2.8l-.4.4c.5 1 1.3 1.8 2.3 2.3l.4-.4c.2-.2.5-.3.8-.2l1.3.6c.4.2.4.6 0 .9-.6.6-1.4.9-2.2.6a7.4 7.4 0 0 1-4-4c-.3-.8 0-1.6.5-2.3Z" fill="currentColor"/></svg><span class="wa-long">Falar com o comercial no WhatsApp</span><span class="wa-short">Falar no WhatsApp</span></a>`
+          : `<span class="go">${l.cta}</span>`}</span></span>`;
       return l.soon ? `<div class="link soon p">${inner}</div>` : `<a class="link p" href="${l.href}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
     }).join('')}</div>
   </div></section>
