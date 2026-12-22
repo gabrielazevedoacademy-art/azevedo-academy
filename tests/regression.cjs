@@ -14,12 +14,40 @@ const test = (name, fn) => tests.push({ name, fn });
 
 /* ---------- Testes ---------- */
 
+// 22/12/2026: a página inicial deixou de ser provisória e virou o portfólio (título novo)
 test('Página inicial abre com o título e o link do YouTube', async (browser) => {
   const page = await browser.newPage();
   const r = await page.goto(BASE + '/');
   if (r.status() !== 200) throw new Error('status ' + r.status());
-  if (!(await page.getByRole('heading', { name: 'O futuro já chegou.' }).count())) throw new Error('título ausente');
+  if (!(await page.getByRole('heading', { name: /Azevedo Academy/ }).count())) throw new Error('título ausente');
   if (!(await page.locator('a[href*="youtube.com"]').count())) throw new Error('link do YouTube ausente');
+});
+
+// 22/12/2026: toda capa e vídeo citado pela página precisa existir (um arquivo esquecido deixa um card preto)
+test('Todos os vídeos e capas do portfólio existem', async (browser) => {
+  // a galeria é montada por script, então os arquivos são lidos da página já carregada
+  const page = await browser.newPage();
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/, (r) => r.abort());
+  await page.goto(BASE + '/');
+  const html = await page.evaluate(() => document.documentElement.outerHTML + ' ' + [...document.querySelectorAll('[src],[data-src],[poster]')].map((e) => [e.getAttribute('src'), e.dataset.src, e.getAttribute('poster')].join(' ')).join(' '));
+  const files = [...new Set(html.match(/media\/[a-z0-9-]+\.(?:mp4|jpg|webp)/g) || [])];
+  if (files.length < 20) throw new Error('poucos arquivos encontrados: ' + files.length);
+  const missing = [];
+  for (const f of files) { const res = await fetch(BASE + '/' + f, { method: 'HEAD' }); if (!res.ok) missing.push(f); }
+  if (missing.length) throw new Error('faltando: ' + missing.join(', '));
+});
+
+// 22/12/2026: a abertura não pode depender de clique; o ZOB se apresenta sozinho e sem erros de script
+test('Abertura: o ZOB se apresenta sozinho, sem erros na página', async (browser) => {
+  const page = await browser.newPage();
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/, (r) => r.abort());
+  await page.goto(BASE + '/');
+  await page.waitForFunction(() => document.querySelector('#bubble')?.textContent === 'Oi! Eu sou o ZOB.', null, { timeout: 8000 });
+  await page.waitForFunction(() => document.documentElement.classList.contains('dark'), null, { timeout: 15000 });
+  if (await page.locator('#composer').isVisible()) throw new Error('a caixa do prompt não devia aparecer');
+  if (errs.length) throw new Error('erros: ' + errs.join(' | '));
 });
 
 // 20/12/2026: o site virou página provisória; endereços antigos não podem quebrar
